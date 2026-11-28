@@ -96,5 +96,5 @@ The six personas: *The Style Icon*, *The Rising Star*, *The Closet Clearer*, *Th
 
 ## Presentation
 
-🔗 [**Project presentation (EN)**](#)<br>
+🔗 [**Project presentation (EN)**](https://canva.link/wewi7enqdt3yslh)<br>
 🔗 [**Presentazione progetto (IT)**](https://canva.link/2beho7ltrpz99mh)

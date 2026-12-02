@@ -1,6 +1,6 @@
 # RiCapo – Second-Hand Fashion Marketplace Analysis
 
-Final data analysis project on a second-hand clothing marketplace, a platform that promotes sustainable fashion and the circular economy by letting users resell used clothes, accessories and shoes.
+Data analysis project on RiCapo, a second-hand clothing marketplace: a platform that promotes sustainable fashion and the circular economy by letting users resell used clothes, accessories and shoes.
 
 The goal is to explore sales data to understand seller behavior, identify successful products and designers, observe time trends, and propose a strategy for the coming year based on user personas.
 
@@ -14,8 +14,8 @@ The project is organized in two sequential phases:
 ```
 ├── README.md
 ├── requirements.txt
-├── Final_Project_Part1_EN.ipynb           # full EDA (English)
-├── Finale_parte1.ipynb                    # full EDA (Italian, original version)
+├── EDA_Fashion_Marketplace_EN.ipynb       # full EDA (English)
+├── EDA_Fashion_Marketplace_IT.ipynb       # full EDA (Italian)
 ├── Fashion_data_Final_Project.csv         # original dataset (one row = one sale)
 └── user_summary_tableau.csv               # per-user aggregated data, input for the dashboard
 ```
@@ -40,17 +40,16 @@ The dataset contains **999 sales** made by **241 users** across **23 designers**
 
 ## Exploratory data analysis (EDA)
 
-The notebook follows these steps:
+The notebook (available in English and Italian) follows these steps:
 
-1. Setup and data loading
-2. General overview and quality checks (data types, missing values, duplicates)
-3. Date cleaning and feature engineering (year, month, weekday, account tenure at the time of sale)
-4. Univariate analysis of categorical variables
-5. Time trends (monthly and yearly trend, seasonality, day of the week)
-6. Cross analysis: what drives product success (category, price tier, designer, ratings)
-7. User-level analysis (selling frequency, prevailing price tier, tenure)
-8. Summary of insights and conclusions
-9. Export of the per-user table for Tableau
+1. Setup, data loading and quality checks (data types, missing values, duplicates)
+2. Date cleaning and feature engineering (year, month, weekday, account tenure at the time of sale)
+3. Univariate analysis of categorical variables
+4. Time trends (monthly and yearly trend, seasonality, day of the week)
+5. Cross analysis: what drives product success (category, price tier, designer, ratings)
+6. User-level analysis (selling frequency, prevailing price tier, tenure)
+7. Key insights and conclusions
+8. Export of the per-user table for Tableau
 
 ### Key findings
 

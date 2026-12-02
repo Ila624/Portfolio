@@ -1,7 +1,6 @@
-[README.md](https://github.com/user-attachments/files/28757524/README.md)
 # Titanic Passenger Analysis and Predictions
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ila624/Portfolio/blob/main/Titanic%20Analysis/TitanicAnalysis_(EN).ipynb)
+📓 **Notebook:** [TitanicAnalysis_(EN).ipynb](TitanicAnalysis_%28EN%29.ipynb)
 
 A machine learning project to predict the survival of Titanic passengers, built with a rigorous methodology focused on result generalization and model interpretability.
 
@@ -24,7 +23,7 @@ Beyond accuracy, the Decision Tree stands out for its **Precision on the Survive
 ## Project Structure
 
 ```
-├── TitanicAnalysis_EN.ipynb   # Main notebook
+├── TitanicAnalysis_(EN).ipynb   # Main notebook
 ├── titanic_sub_2.csv          # Dataset
 └── README.md
 ```

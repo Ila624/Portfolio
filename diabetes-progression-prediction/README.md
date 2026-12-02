@@ -1,8 +1,6 @@
-[README (3).md](https://github.com/user-attachments/files/29143598/README.3.md)
-# Predictive Analysis of Diabetes Progression
+# Diabetes Progression – Regression Model Comparison and Feature Selection with Lasso
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ila624/Portfolio/blob/main/Analysis%20of%20Diabetes%20Progression/DiabitesProgression-EN.ipynb)
-
+📓 **Notebooks:** [English](DiabetesProgression-EN.ipynb) · [Italiano](ProgressioneDiabete-IT.ipynb)
 
 Predictive study on the progression of diabetes using the Scikit-Learn Diabetes dataset. The project compares three regression models and provides an in-depth interpretation of the results.
 
@@ -21,7 +19,8 @@ Predictive study on the progression of diabetes using the Scikit-Learn Diabetes 
 ## Project Structure
 
 ```
-├── DiabitesProgression-EN.ipynb   # Main notebook (English)
+├── DiabetesProgression-EN.ipynb   # Main notebook (English)
+├── ProgressioneDiabete-IT.ipynb   # Main notebook (Italian)
 └── README.md
 ```
 
@@ -62,7 +61,7 @@ Predictive study on the progression of diabetes using the Scikit-Learn Diabetes 
 
 ## Notebook
 
-> 📓 [View the full notebook here](DiabitesProgression-EN.ipynb)
+> 📓 View the full notebook: [English](DiabetesProgression-EN.ipynb) · [Italiano](ProgressioneDiabete-IT.ipynb)
 
 ---
 

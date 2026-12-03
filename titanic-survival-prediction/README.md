@@ -1,4 +1,4 @@
-# Titanic Passenger Analysis and Predictions
+# Titanic Survival Prediction – Decision Tree Classifier and Baseline Comparison
 
 📓 **Notebook:** [TitanicAnalysis_(EN).ipynb](TitanicAnalysis_%28EN%29.ipynb)
 

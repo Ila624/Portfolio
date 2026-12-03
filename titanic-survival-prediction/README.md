@@ -1,6 +1,7 @@
 # Titanic Survival Prediction – Decision Tree Classifier and Baseline Comparison
 
-📓 **Notebook:** [TitanicAnalysis_(EN).ipynb](TitanicAnalysis_%28EN%29.ipynb)
+📓 **Notebook:** [TitanicAnalysis_(EN).ipynb](TitanicAnalysis_%28EN%29.ipynb)<br>
+🎨 **Slides (Canva):** [English](https://canva.link/jknepu2i92dk1uq) · [Italiano](https://canva.link/rs546q2icxy3ors)
 
 A machine learning project to predict the survival of Titanic passengers, built with a rigorous methodology focused on result generalization and model interpretability.
 

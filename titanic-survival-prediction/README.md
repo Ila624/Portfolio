@@ -1,66 +1,40 @@
-# Titanic Survival Prediction – Decision Tree Classifier and Baseline Comparison
+# Supermarket Sales & Apple Quality: ML Case Studies
 
-📓 **Notebook:** [TitanicAnalysis_(EN).ipynb](TitanicAnalysis_%28EN%29.ipynb)<br>
-🎨 **Slides (Canva):** [English](https://canva.link/jknepu2i92dk1uq) · [Italiano](https://canva.link/rs546q2icxy3ors)
+📓 **Notebooks:** [English](SupermarketSales_EN.ipynb) · [Italiano](VenditeSupermercato_IT.ipynb)
 
-A machine learning project to predict the survival of Titanic passengers, built with a rigorous methodology focused on result generalization and model interpretability.
+End-to-end machine learning analysis covering four core problem types — regression, time series forecasting, classification, and clustering — applied to two independent retail-related datasets.
 
 ## Overview
 
-This project analyzes the Titanic passenger dataset and builds a **Decision Tree** classifier to predict whether a passenger survived. The choice of model is motivated by the nature of the problem: rescue decisions on the Titanic followed clear hierarchical rules ("women and children first") that a Decision Tree naturally reflects.
+The project is split into two self-contained parts:
 
-The notebook covers the full ML workflow: exploratory data analysis, preprocessing pipeline, depth optimization, model evaluation, and comparison against baseline models.
+**Part 1 — Supermarket Sales.** Using transaction-level data from three supermarket branches, the analysis builds regression models (Linear, Polynomial, Random Forest) to test whether a transaction's customer Rating can be predicted, then shifts to time series forecasting (Linear Regression, XGBoost) to test whether gross income can be predicted over time. The investigation also includes a category-level breakdown of profit.
 
-## Results
+**Part 2 — Apple Quality.** Using physical and organoleptic measurements of 4,000 apples, the analysis applies supervised classification (Logistic Regression, Decision Tree) to predict quality labels, followed by unsupervised K-Means clustering to test whether quality groupings emerge naturally from the data without labels.
 
-| Model | Accuracy |
+Each part includes data exploration, preprocessing, model training, evaluation, and a discussion of results grounded in the data rather than just metric scores — for example, showing that no model predicts the customer Rating better than its mean, identifying that gross income is an arithmetic byproduct of other columns rather than an independently observable quantity, or that bad-apple recall improves with a Decision Tree at the cost of more good apples being discarded.
+
+## Repository Contents
+
+| File | Description |
 |---|---|
-| Decision Tree | **81.17%** |
-| KNN | 80.27% |
-| Logistic Regression | 79.37% |
+| [VenditeSupermercato_IT.ipynb](./VenditeSupermercato_IT.ipynb) | Italian version of the notebook |
+| [SupermarketSales_EN.ipynb](./SupermarketSales_EN.ipynb) | English version of the notebook |
+| [apple_quality.csv](./apple_quality.csv) | Dataset analyzed in part 2 |
+| [supermarket_sales.csv](./supermarket_sales.csv) | Dataset analyzed in part 1 |
 
-Beyond accuracy, the Decision Tree stands out for its **Precision on the Survived class (86%)**, meaning very few false positives — passengers incorrectly predicted as survivors.
+## Datasets
 
-## Project Structure
+- **supermarket_sales** — 1,000 retail transactions across three store branches, including product line, payment method, unit price, quantity, and gross income.
+- **apple_quality** — 4,000 labeled samples with physical attributes (size, weight, sweetness, crunchiness, juiciness, ripeness, acidity). The last row of the file contains the author's credit instead of data and is removed in the notebook.
 
-```
-├── TitanicAnalysis_(EN).ipynb   # Main notebook
-├── titanic_sub_2.csv          # Dataset
-└── README.md
-```
+## Tech Stack
 
-## Dataset
+Python, Pandas, NumPy, Scikit-learn, XGBoost, SciPy, Matplotlib, Seaborn
 
-The dataset includes the following features:
+## Key Takeaways
 
-| Field | Description |
-|---|---|
-| `Survived` | Target variable (0 = No, 1 = Yes) |
-| `Pclass` | Passenger class (1st, 2nd, 3rd) |
-| `Sex` | Gender |
-| `Age` | Age |
-| `Embarked` | Port of embarkation (S, C, Q) |
-
-Fields excluded from the analysis: `Fare` (multicollinearity with `Pclass`), `SibSp` and `Parch` (skewed distribution), `Name` and `Ticket` (high cardinality).
-
-## Methodology
-
-- **Train/Validation/Test split** (75:25 ratio, applied twice) to prevent data leakage
-- **Scikit-learn Pipeline** for automated preprocessing: median imputation for numerical features, mode imputation + One-Hot Encoding for categorical ones
-- **Depth optimization** via validation set to find the best `max_depth` and avoid overfitting
-- **Baseline comparison** against Logistic Regression and KNN, both trained with the same pipeline and scaling
-
-## Requirements
-
-```
-numpy
-pandas
-scipy
-matplotlib
-scikit-learn
-```
-
-Install with:
-```bash
-pip install numpy pandas scipy matplotlib scikit-learn
-```
+- The customer Rating cannot be predicted from the transaction data: Linear Regression, Polynomial Regression and Random Forest perform no better than always predicting the mean (MAE ≈ 1.52), and Rating is practically uncorrelated with price, quantity and gross income.
+- Gross income showed no meaningful temporal pattern — both Linear Regression and XGBoost produced near-zero or negative R² scores, pointing to external factors (promotions, weather, competition) not captured in the dataset.
+- A Decision Tree improved recall on detecting bad apples compared to Logistic Regression (0.82 vs. 0.71), reducing false positives from 114 to 73 at the cost of more good apples being misclassified (134 vs. 91) — a trade-off relevant to real-world quality control.
+- K-Means clustering on apple features did not cleanly separate into two quality-based groups. With three clusters, one is mostly bad apples and good apples split into two subgroups; the elbow method shows no sharp bend, so the apples do not form well-separated natural groups.

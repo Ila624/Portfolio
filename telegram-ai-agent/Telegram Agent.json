@@ -281,9 +281,9 @@
       "parameters": {
         "calendar": {
           "__rl": true,
-          "value": "ilabert98@gmail.com",
+          "value": "primary",
           "mode": "list",
-          "cachedResultName": "ilabert98@gmail.com"
+          "cachedResultName": "primary"
         },
         "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
         "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",

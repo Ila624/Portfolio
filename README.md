@@ -7,7 +7,7 @@ Conversational agents with tool calling, RAG and workflow automation.
 | Project Name | Description | Tech Stack | Deliverables / Links |
 | :--- | :--- | :--- | :--- |
 | **[Ecobot energy agent](./ecobot-energy-agent/README.md)** | Conversational AI agent for solar energy analysis: cleans IoT sensor data, answers questions on production/consumption via tool-calling, generates charts, and uses RAG to answer conceptual questions from a knowledge base. | Python, LangChain, LangGraph, Groq (LLM), Streamlit, Pandas, Matplotlib, FAISS, Sentence-Transformers (embeddings + cross-encoder reranking), MultiQueryRetriever | [💻Notebook ](#) <br>  [](#)  |
-| **[Telegram AI Agent](./telegram-ai-agent/README.md)** | An advanced, autonomous AI Agent built on n8n that goes beyond simple chatbot interactions by leveraging Function Calling (Tool Use) and multimodal file processing to execute real-world tasks. | n8n, Groq API |[💻 File json ](./Telegram%20AI%20Agent/Telegram%20Agent.json) <br>  [📊Slides (Canva) (IT)](https://canva.link/lluptfvqcxyuqv1) <br>  [📊Slides (Canva) (EN)](#) |
+| **[Telegram AI Agent](./telegram-ai-agent/README.md)** | An advanced, autonomous AI Agent built on n8n that goes beyond simple chatbot interactions by leveraging Function Calling (Tool Use) and multimodal file processing to execute real-world tasks. | n8n, Groq API |[💻 File json ](./telegram-ai-agent/Telegram%20Agent.json) <br>  [📊Slides (Canva) (IT)](https://canva.link/lluptfvqcxyuqv1) <br>  [📊Slides (Canva) (EN)](#) |
 
 ## 🧠 Machine Learning
 Supervised and unsupervised models, from feature selection to model interpretation.

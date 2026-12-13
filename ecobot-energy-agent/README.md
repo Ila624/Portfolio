@@ -1,177 +1,124 @@
-# EcoBot — Agente AI per l'analisi energetica residenziale
+# EcoBot – AI Agent for Residential Solar Energy Analysis with Tool Calling and RAG
 
-Agente conversazionale che analizza i dati di produzione fotovoltaica di un'azienda locale
-e di consumo di una famiglia, rispondendo a domande in linguaggio naturale e generando
-grafici.
+📓 **Notebooks:** [English](agent_EN.ipynb) · [Italiano](agent_IT.ipynb)<br>
+🖥️ **Streamlit app:** [app.py](app.py)<br>
+📄 **App screenshots (PDF):** [test conversation in the Streamlit app](streamlit_screenshot.pdf)
 
-## Architettura scelta
+EcoBot is a conversational agent that analyzes solar production data from a local energy company together with a household's consumption data. It answers questions in natural language, generates charts and uses a small knowledge base to answer conceptual questions about energy saving, tariffs and energy communities.
 
-| Componente | Scelta | Motivazione |
+> **Language note.** EcoBot is designed for Italian users: the system prompt, the knowledge base, the Streamlit interface and the agent's answers are in Italian. The notebook is available in English and Italian, and the example questions below are translated.
+
+## Architecture
+
+| Component | Choice | Why |
 |---|---|---|
-| Framework agente | **LangChain**  | Framework per agenti tool-calling; sufficiente per un single-agent con reasoning loop, senza la complessità aggiuntiva di un'architettura multi-agente. |
-| Ambiente di sviluppo | **Jupyter locale** (Anaconda) | Maggiore controllo sull'ambiente rispetto a Colab, nessuna dipendenza da tunnel esterni per l'avvio di Streamlit. |
-| LLM | **Groq** (`openai/gpt-oss-120b`) | Si è scelto Groq, che offre un free tier funzionante senza richiedere setup di billing. Il modello inizialmente scelto (llama-3.3-70b-versatile) è stato in seguito deprecato da Groq; si è passati al modello ufficialmente consigliato in sostituzione, openai/gpt-oss-120b. |
-| Memoria conversazionale | `MemorySaver` (checkpointer di LangGraph) | Integrato nativamente in `create_agent`; gestisce lo storico dei messaggi per thread senza bisogno di ricostruire manualmente il contesto ad ogni turno. |
-| RAG (base di conoscenza) | **FAISS** + embeddings locali `sentence-transformers/all-MiniLM-L6-v2`, con **MultiQueryRetriever** (riformulazioni via LLM) e **reranking** via cross-encoder locale (`cross-encoder/ms-marco-MiniLM-L-6-v2`) | Permette all'agente di rispondere a domande concettuali (non solo sui dati numerici) appoggiandosi a documenti scritti da EcoGrid, senza inventare risposte. Pipeline a tre stadi (riformulazioni della domanda → retrieval per similarità → reranking sui top 5) per gestire sia il vocabolario semantico sia la pertinenza logica effettiva. Tutto locale tranne le riformulazioni (usano l'LLM Groq già configurato), nessuna nuova API key. |
+| Agent framework | **LangChain** (`create_agent`, built on LangGraph) | A tool-calling framework that is enough for a single agent with a reasoning loop, without the extra complexity of a multi-agent architecture. |
+| Development environment | **Local Jupyter** (Anaconda) | More control over the environment than Colab, and no external tunnel needed to start Streamlit. |
+| LLM | **Groq** (`openai/gpt-oss-120b`) | Groq offers a working free tier with no billing setup. The model chosen at first (`llama-3.3-70b-versatile`) was later deprecated by Groq, so the project moved to the officially recommended replacement, `openai/gpt-oss-120b`. |
+| Conversational memory | `MemorySaver` (LangGraph checkpointer) | Built into `create_agent`; it stores the message history for each thread, so the context does not have to be rebuilt by hand at every turn. |
+| RAG (knowledge base) | **FAISS** + local embeddings `sentence-transformers/all-MiniLM-L6-v2`, with **MultiQueryRetriever** (rewordings via the LLM) and **reranking** with a local cross-encoder (`cross-encoder/ms-marco-MiniLM-L-6-v2`) | Lets the agent answer conceptual questions (not only questions about the numbers) based on documents written by the energy company, instead of making answers up. Everything runs locally except the rewordings, which use the Groq LLM already configured: no new API key. |
 
-## Struttura della cartella
+## Folder structure
 
 ```
-├── agent.ipynb              # Notebook di sviluppo: costruzione e test dell'agente (Sezione 1)
-├── app.py                   # Applicazione Streamlit (Sezione 2 — file separato, vedi nota sotto)
+├── agent_EN.ipynb               # Development notebook (English): building and testing the agent
+├── agent_IT.ipynb               # Same notebook in Italian
+├── app.py                       # Streamlit application
 ├── requirements.txt
-├── .env                      # Chiavi API (non incluso nel repository/zip pubblico)
-├── knowledge_base/          # Documenti sorgente del RAG (vedi sezione RAG più sotto)
+├── knowledge_base/              # Source documents for the RAG (see the RAG section)
 │   ├── guida_risparmio_energetico.md
 │   └── faq_tariffe_cer.md
-├── solar_production_raw.csv       # Generato dal notebook
-├── household_consumption.csv      # Generato dal notebook
-├── charts/                  # Generata dal notebook, contiene i grafici dall'agente
-└── streamlit_screenshot.pdf    # Stampa della pagina con la conversazione di test
-
+├── streamlit_screenshot.pdf     # Printout of the app page with the test conversation
+│
+│   Not in the repository:
+├── .env                         # API key (to be created, see Setup)
+├── solar_production_raw.csv     # Generated by the notebook
+├── household_consumption.csv    # Generated by the notebook
+└── charts/                      # Generated by the notebook, contains the agent's charts
 ```
 
-### Nota su `agent.ipynb` e `app.py`
+### `agent_*.ipynb` and `app.py`
 
-Il file `app.py` è tenuto **separato** dal notebook invece di essere incorporato tramite
-`%%writefile`, per evitare la duplicazione dei tool. Il notebook contiene comunque tutta la logica dell'agente
-validata passo per passo nella Sezione 1; `app.py` porta quella stessa logica in
-un'interfaccia Streamlit, come descritto nella Sezione 2 del notebook.
-
-### Nota su `.env`
-
-Il file delle chiavi API si chiama `.env`, secondo la convenzione standard. Contiene:
-```
-GROQ_API_KEY=...
-```
-Nota per chi lavora su Jupyter/Anaconda: il file browser di Jupyter nasconde di default i file
-che iniziano con il punto, quindi `.env` non comparirà nella sidebar — non è un errore. Per
-crearlo/rinominarlo, è più semplice farlo da una cella (`os.rename("file.env", ".env")`) invece
-che dal file browser, che spesso non permette di digitare un nome che inizia con il punto.
+`app.py` is kept **separate** from the notebook, instead of being written from it with `%%writefile`, to avoid duplicating the tools. The notebook contains all the agent logic, validated step by step; `app.py` brings the same logic into a Streamlit interface.
 
 ## Setup
 
-1. Installare le dipendenze:
+1. Install the dependencies:
    ```
    pip install -r requirements.txt
    ```
-2. Creare un file `.env` nella cartella del progetto con la propria chiave Groq (gratuita
-   su [console.groq.com](https://console.groq.com)):
+2. Create a `.env` file in the project folder with your Groq key (free at [console.groq.com](https://console.groq.com)):
    ```
-   GROQ_API_KEY=la-tua-chiave
+   GROQ_API_KEY=your-key
    ```
-3. Alla prima esecuzione, il tool RAG scaricherà automaticamente due modelli da Hugging Face:
-   il modello di embeddings `sentence-transformers/all-MiniLM-L6-v2` (~90MB) e il modello di
-   reranking `cross-encoder/ms-marco-MiniLM-L-6-v2` (~90MB) — serve connessione internet solo
-   la prima volta, poi restano in cache locale e le esecuzioni successive non riscaricano nulla.
+   Jupyter's file browser hides files whose names start with a dot, so `.env` will not appear in the sidebar. It is easier to create or rename it from a cell, for example with `os.rename("file.env", ".env")`.
+3. On the first run, the RAG tool automatically downloads two models from Hugging Face: the embedding model `sentence-transformers/all-MiniLM-L6-v2` (~90 MB) and the reranking model `cross-encoder/ms-marco-MiniLM-L-6-v2` (~90 MB). An internet connection is needed only the first time; after that they stay in the local cache.
 
-## Come eseguire
+## How to run
 
-### Parte 1 (Notebook) — sviluppo e test dell'agente
+### Part 1 — Notebook: developing and testing the agent
 
-Aprire `agent.ipynb` ed eseguire le celle in ordine. La prima
-sezione genera i dataset, costruisce i tool, assembla l'agente e lo testa con alcune
-domande di esempio, mostrando i passaggi di reasoning (tool chiamati, argomenti,
-risultati intermedi).
+Open `agent_EN.ipynb` (or `agent_IT.ipynb`) and run the cells in order. The notebook generates the datasets, builds the tools, assembles the agent and tests it with some example questions, showing the reasoning steps (tools called, arguments, intermediate results).
 
-### Parte 2 - Applicazione Streamlit 
+### Part 2 — Streamlit app
 
-Da terminale, nella cartella del progetto:
+From a terminal, in the project folder:
 ```
 streamlit run app.py
 ```
-Si aprirà una pagina su `http://localhost:8501`. Dalla sidebar, si devono i due file CSV
-generati dal notebook (`solar_production_raw.csv` e `household_consumption.csv`), poi si può usare la chat per fare domande.
+A page opens at `http://localhost:8501`. Upload the two CSV files generated by the notebook (`solar_production_raw.csv` and `household_consumption.csv`) from the sidebar, then use the chat to ask questions.
 
-## Domande di esempio testate
+## Example questions tested
 
-### Nel notebook (Sezione 1 — validazione dell'agente)
-- Test A — reasoning multi-tool in un singolo turno: "Confronta produzione e consumo delle ultime due settimane, segnalami eventuali anomalie e mostrami un grafico dell'andamento" (verifica che l'agente incateni correttamente compare_production_consumption, detect_anomalies e generate_chart)
-- Test B — memoria conversazionale multi-turno (stesso thread_id, con checkpointer):
-  1. "Qual è stata la produzione della scorsa settimana?"
-  2. "E quella precedente?" (verifica che l'agente usi il contesto del turno precedente per interpretare correttamente "quella")
+### In the notebook (agent validation)
+- **Test A — multi-tool reasoning in a single turn:** *"Confronta produzione e consumo delle ultime due settimane, segnalami eventuali anomalie e mostrami un grafico dell'andamento"* ("Compare production and consumption over the last two weeks, flag any anomalies and show me a chart of the trend"). Checks that the agent correctly chains `compare_production_consumption`, `detect_anomalies` and `generate_chart`.
+- **Test B — multi-turn conversational memory** (same `thread_id`, with checkpointer):
+  1. *"Qual è stata la produzione della scorsa settimana?"* ("What was last week's production?")
+  2. *"E quella precedente?"* ("And the week before?"). Checks that the agent uses the previous turn to understand what "the week before" refers to.
 
+### In the Streamlit app
+- *"Mostrami un grafico dell'andamento settimanale di produzione e consumo"* ("Show me a chart of the weekly trend of production and consumption")
+- *"In quale settimana la produzione è stata più alta?"* ("In which week was production highest?")
+- *"E in che giorno il deficit è stato più grande?"* ("And on which day was the deficit largest?")
+- *"Fammi vedere il grafico dell'andamento giornaliero, non settimanale"* ("Show me the daily trend chart, not the weekly one")
+- *"Grazie, e la settimana precedente rispetto a quella che mi hai mostrato prima?"* ("Thanks, and the week before the one you showed me earlier?"). A follow-up that checks the conversational memory and that the agent generates a chart for a different period than in the previous turn.
+- *"Conviene installare una batteria di accumulo?"* ("Is it worth installing a storage battery?"). Tests the knowledge base.
+- *"Posso guadagnare qualcosa vendendo l'elettricità che i miei vicini non usano?"* ("Can I earn something by selling the electricity my neighbours don't use?"). A question that uses none of the keywords in the documents.
 
-### Nell'app Streamlit (Sezione 2)
+The answers to these questions can be seen in the [screenshot PDF](streamlit_screenshot.pdf).
 
-- "Mostrami un grafico dell'andamento settimanale di produzione e consumo"
-- "In quale settimana la produzione è stata più alta?"
-- "E in che giorno il deficit è stato più grande?"
-- "Fammi vedere il grafico dell'andamento giornaliero, non settimanale"
-- "Grazie, e la settimana precedente rispetto a quella che mi hai mostrato prima?" (follow-up, verifica della memoria conversazionale e della corretta generazione di un grafico per un periodo diverso da quello del turno precedente).
-- "Conviene installare una batteria di accumulo?" (Per testare la base di conoscenza).
-- "Posso guadagnare qualcosa vendendo l'elettricità che i miei vicini non usano?" (domanda che non usa nessuna delle parole chiave presenti nei documenti).
-  
-## RAG - base di conoscenza
+## RAG — knowledge base
 
-Oltre ai tool sui dati numerici, l'agente dispone di un tool `search_knowledge_base` che
-recupera informazioni da documenti testuali per rispondere a domande concettuali (es. "perché
-la bolletta è alta anche con i pannelli solari?", "cos'è una comunità energetica?"), invece di
-affidarsi solo alla conoscenza generale del modello.
+Besides the tools on the numerical data, the agent has a `search_knowledge_base` tool that retrieves information from text documents to answer conceptual questions (e.g. "why is my bill high even with solar panels?", "what is an energy community?"), instead of relying only on the model's general knowledge.
 
-Funzionamento: i file `.md` in `knowledge_base/` vengono divisi in chunk (chunk_size=1200,
-chunk_overlap=150) e trasformati in embedding con il modello locale
-`sentence-transformers/all-MiniLM-L6-v2`, indicizzati con **FAISS**. Il retrieval è a **tre
-stadi**:
-1. `MultiQueryRetriever` usa l'LLM (Groq) per generare **3 riformulazioni** della domanda
-   dell'utente (sinonimi, termini tecnici diversi, altri modi di dire la stessa cosa) — risolve
-   il problema del "vocabolario semantico": se l'utente scrive *"conviene una batteria?"* ma il
-   documento parla di *"sistemi di accumulo"*, più riformulazioni aumentano le probabilità di
-   recuperare il passaggio giusto. I risultati delle diverse riformulazioni vengono uniti
-   eliminando i duplicati (anche un piccolo risparmio di token più avanti nella pipeline).
-2. FAISS recupera, per ciascuna riformulazione, gli **8 chunk più simili** per similarità tra
-   embedding (veloce, ma approssimativa).
-3. Un **cross-encoder** locale (`cross-encoder/ms-marco-MiniLM-L-6-v2`, via
-   `CrossEncoderReranker`) rilegge l'unione dei chunk recuperati insieme alla domanda
-   **originale** (non alle riformulazioni) e li riordina per pertinenza logica effettiva. Solo i
-   **5 migliori** (top_n=5) vengono passati all'agente.
+How it works: the `.md` files in `knowledge_base/` are split into chunks (`chunk_size=1200`, `chunk_overlap=150`), turned into embeddings with the local model `sentence-transformers/all-MiniLM-L6-v2` and indexed with **FAISS**. Retrieval works in **three stages**:
+1. `MultiQueryRetriever` uses the LLM (Groq) to generate **3 rewordings** of the user's question (synonyms, different technical terms, other ways of saying the same thing). This addresses the "semantic vocabulary" problem: if the user writes *"is a battery worth it?"* but the document talks about *"storage systems"*, several rewordings increase the chances of retrieving the right passage. The results of the different rewordings are merged and duplicates removed.
+2. FAISS retrieves, for each rewording, the **8 most similar chunks** by embedding similarity (fast, but approximate).
+3. A local **cross-encoder** (`cross-encoder/ms-marco-MiniLM-L-6-v2`, via `CrossEncoderReranker`) re-reads all the retrieved chunks together with the **original** question (not the rewordings) and reorders them by actual relevance. Only the **top 5** (`top_n=5`) are passed to the agent.
 
-In LangChain questa pipeline si costruisce componendo `MultiQueryRetriever` (che avvolge il
-retriever FAISS) dentro un `ContextualCompressionRetriever` (che applica il reranking sul
-risultato). Embeddings e cross-encoder girano in locale, nessuna nuova API key; le
-riformulazioni della domanda usano invece l'LLM Groq già configurato per l'agente — quindi ogni
-domanda concettuale genera una chiamata extra a Groq (gestita dal retry automatico già presente
-per il rate limit del free tier).
+In LangChain this pipeline is built by wrapping `MultiQueryRetriever` (which wraps the FAISS retriever) inside a `ContextualCompressionRetriever` (which applies the reranking to the result). Since every conceptual question makes an extra call to Groq for the rewordings, the automatic retry for the free-tier rate limit also covers these calls.
 
-**Nota sui documenti di esempio:** i due file in `knowledge_base/`
-(`guida_risparmio_energetico.md` e `faq_tariffe_cer.md`) sono stati generati da Claude
-(Anthropic) come contenuto dimostrativo, non essendo stati forniti documenti reali di EcoGrid
-nel materiale del progetto. In un caso d'uso reale andrebbero sostituiti con la documentazione
-ufficiale dell'azienda (guide, FAQ, condizioni contrattuali, ecc.).
+**Note on the sample documents:** the two files in `knowledge_base/` (`guida_risparmio_energetico.md` and `faq_tariffe_cer.md`) were generated with Claude (Anthropic) as demo content, since no real company documents were available. In a real use case they would be replaced by the company's official documentation (guides, FAQs, contract terms, etc.).
 
-## Tool implementati
+**Note on the size of the knowledge base:** the pipeline is designed for a real, larger knowledge base. The two demo documents are very short (about 2,100 characters, i.e. around 3 chunks), so with these documents the agent always receives the whole knowledge base, whatever the question. The pipeline makes a real difference only with a larger set of documents. The embedding model and the reranker are trained mainly on English: with a larger Italian knowledge base, multilingual models (e.g. `paraphrase-multilingual-MiniLM-L12-v2`) would be a natural improvement.
 
-- `load_and_clean_data` — pulizia dei CSV grezzi (interpolazione dei NaN, clipping dei
-  valori negativi impossibili)
-- `calculate_production` / `calculate_consumption` — aggregazione per ora/giorno/
-  settimana/totale
-- `compare_production_consumption` — confronto produzione/consumo con saldo
-  surplus/deficit, con supporto a totali su più periodi (`last_n`)
-- `detect_anomalies` — individuazione di giorni con consumo anomalo o surplus non
-  sfruttato, escludendo i giorni parziali agli estremi del dataset
-- `generate_chart` — generazione di grafici PNG (produzione, consumo o confronto),
-  con supporto a settimane precedenti (`weeks_back`) per richieste di follow-up
-- `search_knowledge_base` — RAG su documenti testuali (guide, FAQ) per rispondere a domande
-  concettuali non coperte dai dati numerici (vedi sezione "RAG - base di conoscenza")
+## Tools
 
-## Nota su caching e lettura dei dati
+- `load_and_clean_data` — cleans the raw CSV files (interpolation of NaN values, clipping of impossible negative values)
+- `calculate_production` / `calculate_consumption` — aggregation by hour/day/week/total
+- `compare_production_consumption` — production/consumption comparison with surplus/deficit balance, with totals over several periods (`last_n`)
+- `detect_anomalies` — finds days with unusual consumption or unused surplus, excluding the partial days at the edges of the dataset
+- `generate_chart` — generates PNG charts (production, consumption or comparison), with support for previous weeks (`weeks_back`) for follow-up requests
+- `search_knowledge_base` — RAG on text documents (guides, FAQs) to answer conceptual questions not covered by the numerical data (see the RAG section)
 
-Nella prima versione, ogni tool rileggeva da zero i CSV puliti da disco (`pd.read_csv`) ad ogni
-singola chiamata, anche più volte nello stesso turno di conversazione. Ora i dati puliti vengono
-letti una sola volta e tenuti in cache: in `app.py` tramite `@st.cache_data` di Streamlit
-(invalidata solo se l'utente carica CSV diversi dalla sidebar), nel notebook tramite due
-variabili globali (`df_prod_clean`, `df_cons_clean`) popolate da `load_and_clean_data` e lette
-dagli altri tool con `get_clean_data()`.
+## Caching and data loading
 
-## Nota sul rate limit del free tier Groq
+In the first version, every tool re-read the clean CSV files from disk (`pd.read_csv`) on every call, sometimes several times in the same conversation turn. Now the clean data is read only once and kept in memory: in the notebook through two global variables (`df_prod_clean`, `df_cons_clean`) filled by `load_and_clean_data` and read by the other tools with `get_clean_data()`; in `app.py` through an in-memory dictionary, recalculated only when the user uploads different CSV files. `@st.cache_data` is not used because the agent runs the tools in threads other than Streamlit's main thread, where the Streamlit cache and `st.session_state` are not reliably accessible.
 
-Il free tier di Groq per openai/gpt-oss-120b ha un limite di token al minuto (TPM). Eseguendo molte celle di test in rapida successione (es. "Restart & Run All" sull'intero notebook), è possibile incontrare un errore 429 rate_limit_exceeded. Non è un problema di codice: basta attendere pochi secondi e rieseguire la cella. In un utilizzo normale (domande scritte una alla volta, come nell'app Streamlit) il limite non viene raggiunto.
+## Groq free-tier rate limit
 
-## Nota sulla riproducibilità dei dati
+The Groq free tier for `openai/gpt-oss-120b` has a tokens-per-minute (TPM) limit. When many test cells are run in quick succession (e.g. "Restart & Run All" on the whole notebook), a `429 rate_limit_exceeded` error may occur. The agent retries automatically with exponential backoff; if the error persists, wait a few seconds and run the cell again. In normal use (questions written one at a time, as in the Streamlit app) the limit is not reached.
 
-Il dataset è generato con `np.random.seed(42)` per rendere riproducibile il *pattern*
-delle anomalie sintetiche (NaN, valori negativi). Il range temporale resta ancorato a
-`datetime.today()` (come da script fornito), quindi la finestra di 30 giorni si
-aggiorna ad ogni esecuzione — i valori numerici esatti riportati in questo README
-(es. "191.86 kWh") sono quelli osservati durante lo sviluppo e potrebbero non
-coincidere esattamente rieseguendo il progetto in un giorno diverso.
+## Data reproducibility
+
+The dataset is generated with `np.random.seed(42)` so that the *pattern* of the synthetic anomalies (NaN values, negative values) is reproducible. The time range, however, is anchored to `datetime.today()`, so the 30-day window moves every time the notebook is run: the exact numbers in the saved outputs and in the screenshots were observed during development and may differ when the project is run on another day.

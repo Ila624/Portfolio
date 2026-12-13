@@ -6,7 +6,7 @@ Conversational agents with tool calling, RAG and workflow automation.
 
 | Project Name | Description | Tech Stack | Deliverables / Links |
 | :--- | :--- | :--- | :--- |
-| **[Ecobot energy agent](./ecobot-energy-agent/README.md)** | Conversational AI agent for solar energy analysis: cleans IoT sensor data, answers questions on production/consumption via tool-calling, generates charts, and uses RAG to answer conceptual questions from a knowledge base. | Python, LangChain, LangGraph, Groq (LLM), Streamlit, Pandas, Matplotlib, FAISS, Sentence-Transformers (embeddings + cross-encoder reranking), MultiQueryRetriever | [💻Notebook ](#) <br>  [](#)  |
+| **[EcoBot – Residential Energy AI Agent](./ecobot-energy-agent/README.md)** | Conversational AI agent for solar energy analysis: cleans IoT sensor data, answers questions on production/consumption via tool-calling, generates charts, and uses RAG to answer conceptual questions from a knowledge base. | Python, LangChain, LangGraph, Groq (LLM), Streamlit, Pandas, Matplotlib, FAISS, Sentence-Transformers (embeddings + cross-encoder reranking), MultiQueryRetriever | [💻Notebook (EN)](./ecobot-energy-agent/agent_EN.ipynb) <br> [💻Notebook (IT)](./ecobot-energy-agent/agent_IT.ipynb) <br> [🖥️App (app.py)](./ecobot-energy-agent/app.py) <br> [📄App screenshots (PDF)](./ecobot-energy-agent/streamlit_screenshot.pdf) |
 | **[Telegram AI Agent](./telegram-ai-agent/README.md)** | An advanced, autonomous AI Agent built on n8n that goes beyond simple chatbot interactions by leveraging Function Calling (Tool Use) and multimodal file processing to execute real-world tasks. | n8n, Groq API |[💻 File json ](./telegram-ai-agent/Telegram%20Agent.json) <br>  [📊Slides (Canva) (IT)](https://canva.link/lluptfvqcxyuqv1) <br>  [📊Slides (Canva) (EN)](#) |
 
 ## 🧠 Machine Learning
@@ -52,5 +52,5 @@ Exploratory Data Analysis · Data Cleaning & Integration · Predictive Modeling 
 
 
 ## 📫 Connect with me
-* **LinkedIn:** [My profile](www.linkedin.com/in/ilariabertotti)
+* **LinkedIn:** [My profile](https://www.linkedin.com/in/ilariabertotti)
 * **Email:** ilariabertotti9@gmail.com
